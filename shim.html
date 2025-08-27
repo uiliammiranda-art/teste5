@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<!-- saved from url=(0142)blob:https://2odue1me6au4h7ei1aft3u1fz1g7nx2komcrozrscizuzvfzjc-h796855997.scf.usercontent.goog/81b743f3-76bf-48ed-b894-4500e3b7a7a4#dashboard -->
+<html lang="pt-BR"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><script>(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImY3NWQ2NDhiMmFkZjUwOWU5MTEzMWVlYjQ2MzRlYTBhNGUxOTg3ZDUiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMjI4OTE5NDg1MjE4MzUzMDM3MiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiI3MzhmNmIzMzZlNmItcnRfbGFiX2Rhc2hib2FyZF9zcGEtOTQ2In0sImV4cCI6MTc1NjMzOTA5MCwiaWF0IjoxNzU2MzM1NDkwLCJhbGciOiJSUzI1NiJ9.SQyMt_imQH7vBvQGcEV9bPuVRj2JSojVkXsWp_1E4JhgmQdOj-enoVxrujfJJGN_uVPxYzU9y_XaOnXLmiZk4oXm0qjIO7XBMChzeAgC8VvyUNF6_NaXSKkgmWARi5oFhr6dMmMuWqWeicn0H28ZVVd51sLrSLsefpvMsqJ5jKqYFjMhF53x82VBYNQqhLJugZlriqIJy1i_y5Kj3Qjwokk9v6XHGWkG9iBYRdqqjZvpYuDfT-ehJ7sViJgjcqzcSoK8e-yH15U4632duBSFb3WK0wXHuNK9mcmKMjFjTumHQDSHkpANW9RgjYHrzfV6_2rEZO8TbhdLZ7O4M0F0qA","738f6b336e6b-rt_lab_dashboard_spa-946")</script><script>(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script>
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script>((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-2.5-flash-preview-05-20","imageModelName":"imagen-3.0-generate-002","imageEditModelName":"gemini-2.5-flash-image-preview","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash-preview-04-17"]})</script><script>(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Interativo para Responsável Técnico de Laboratório</title>
+    <script src="https://cdn.tailwindcss.com/"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" crossorigin="anonymous"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com/">
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony Neutrals -->
+    <!-- Application Structure Plan: A thematic dashboard SPA with six main modules: 'Painel de Bordo' (overview), 'Guia Regulatório' (interactive RDC comparison), 'Módulo de Qualidade' (interactive tools), 'Liderança & Desenvolvimento' (team management strategies), 'Módulos de Estudo' (a hub linking to dedicated pages), and 'Documentos e Normas' (a resource hub for official PDFs). This structure provides a clear, multi-level navigation, allowing users to easily access high-level summaries, detailed content, and primary source documents without cluttering a single view. -->
+    <!-- Visualization & Content Choices: 1. RDC Comparison -> Goal: Compare regulations -> Viz: Interactive accordion. 2. Westgard Rules -> Goal: Teach error patterns -> Viz: Levey-Jennings Chart. 3. Study Modules -> Goal: Present curriculum -> Viz: Hub page with cards linking to detail pages. 4. Document Hub -> Goal: Provide direct access to regulations -> Viz: Grid of cards with external links -> Interaction: Click to open PDF in new tab. Justification: This dedicated resource hub is a user-friendly way to provide direct access to essential, non-summarized regulatory documents. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF7;
+            color: #3D405B;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active, .nav-link:hover {
+            border-bottom-color: #81B29A;
+            color: #3D405B;
+        }
+        .card {
+            background-color: #FFFFFF;
+            border: 1px solid #E0E0E0;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+        }
+        .btn {
+            transition: all 0.3s ease;
+            border-radius: 0.5rem;
+        }
+        .btn-primary {
+            background-color: #81B29A;
+            color: #FFFFFF;
+        }
+        .btn-primary:hover {
+            background-color: #6a947d;
+        }
+        .btn-secondary {
+            background-color: #E07A5F;
+            color: #FFFFFF;
+        }
+        .btn-secondary:hover {
+            background-color: #c9674f;
+        }
+        .accordion-header {
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .accordion-header:hover {
+            background-color: #F4F1EA;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width: 640px){.container{max-width:640px}}@media (min-width: 768px){.container{max-width:768px}}@media (min-width: 1024px){.container{max-width:1024px}}@media (min-width: 1280px){.container{max-width:1280px}}@media (min-width: 1536px){.container{max-width:1536px}}.sticky{position:sticky}.top-0{top:0px}.z-10{z-index:10}.mx-auto{margin-left:auto;margin-right:auto}.mb-12{margin-bottom:3rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.ml-10{margin-left:2.5rem}.mr-3{margin-right:0.75rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.mt-auto{margin-top:auto}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-16{height:4rem}.min-h-\[80px\]{min-height:80px}.w-full{width:100%}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-6xl{max-width:72rem}.flex-shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-8{gap:2rem}.gap-4{gap:1rem}.space-x-4 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(1rem * var(--tw-space-x-reverse));margin-left:calc(1rem * calc(1 - var(--tw-space-x-reverse)))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.border{border-width:1px}.border-t{border-top-width:1px}.border-gray-300{--tw-border-opacity:1;border-color:rgb(209 213 219 / var(--tw-border-opacity, 1))}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235 / var(--tw-border-opacity, 1))}.bg-\[\#F4F1EA\]{--tw-bg-opacity:1;background-color:rgb(244 241 234 / var(--tw-bg-opacity, 1))}.bg-gray-100{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.bg-white\/80{background-color:rgb(255 255 255 / 0.8)}.bg-gray-50{--tw-bg-opacity:1;background-color:rgb(249 250 251 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-8{line-height:2rem}.tracking-tight{letter-spacing:-0.025em}.text-\[\#3D405B\]{--tw-text-opacity:1;color:rgb(61 64 91 / var(--tw-text-opacity, 1))}.text-\[\#81B29A\]{--tw-text-opacity:1;color:rgb(129 178 154 / var(--tw-text-opacity, 1))}.text-\[\#8E8D8A\]{--tw-text-opacity:1;color:rgb(142 141 138 / var(--tw-text-opacity, 1))}.text-\[\#B0A8B9\]{--tw-text-opacity:1;color:rgb(176 168 185 / var(--tw-text-opacity, 1))}.text-\[\#E07A5F\]{--tw-text-opacity:1;color:rgb(224 122 95 / var(--tw-text-opacity, 1))}.text-\[\#F2CC8F\]{--tw-text-opacity:1;color:rgb(242 204 143 / var(--tw-text-opacity, 1))}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128 / var(--tw-text-opacity, 1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}.text-gray-700{--tw-text-opacity:1;color:rgb(55 65 81 / var(--tw-text-opacity, 1))}.text-gray-800{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-lg{--tw-backdrop-blur:blur(16px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.focus\:border-indigo-300:focus{--tw-border-opacity:1;border-color:rgb(165 180 252 / var(--tw-border-opacity, 1))}.focus\:ring:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-indigo-200:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(199 210 254 / var(--tw-ring-opacity, 1))}.focus\:ring-opacity-50:focus{--tw-ring-opacity:0.5}@media (min-width: 640px){.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}}@media (min-width: 768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:block{display:block}.md\:hidden{display:none}.md\:w-auto{width:auto}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:space-x-4 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(1rem * var(--tw-space-x-reverse));margin-left:calc(1rem * calc(1 - var(--tw-space-x-reverse)))}.md\:space-y-0 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0px * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0px * var(--tw-space-y-reverse))}.md\:p-8{padding:2rem}}@media (min-width: 1024px){.lg\:col-span-1{grid-column:span 1 / span 1}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:p-8{padding:2rem}.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style><script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@1.4.0/dist/chartjs-plugin-annotation.min.js"></script></head>
+<body class="antialiased">
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-10 shadow-sm">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <h1 class="text-xl font-bold text-[#3D405B]">Painel do RT</h1>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="blob:https://2odue1me6au4h7ei1aft3u1fz1g7nx2komcrozrscizuzvfzjc-h796855997.scf.usercontent.goog/81b743f3-76bf-48ed-b894-4500e3b7a7a4#dashboard" class="nav-link px-3 py-2 text-sm font-medium text-gray-500 active" onclick="switchTab(&#39;dashboard&#39;, this)">Painel de Bordo</a>
+                        <a href="blob:https://2odue1me6au4h7ei1aft3u1fz1g7nx2komcrozrscizuzvfzjc-h796855997.scf.usercontent.goog/81b743f3-76bf-48ed-b894-4500e3b7a7a4#regulatory" class="nav-link px-3 py-2 text-sm font-medium text-gray-500" onclick="switchTab(&#39;regulatory&#39;, this)">Guia Regulatório</a>
+                        <a href="blob:https://2odue1me6au4h7ei1aft3u1fz1g7nx2komcrozrscizuzvfzjc-h796855997.scf.usercontent.goog/81b743f3-76bf-48ed-b894-4500e3b7a7a4#quality" class="nav-link px-3 py-2 text-sm font-medium text-gray-500" onclick="switchTab(&#39;quality&#39;, this)">Módulo de Qualidade</a>
+                        <a href="blob:https://2odue1me6au4h7ei1aft3u1fz1g7nx2komcrozrscizuzvfzjc-h796855997.scf.usercontent.goog/81b743f3-76bf-48ed-b894-4500e3b7a7a4#leadership" class="nav-link px-3 py-2 text-sm font-medium text-gray-500" onclick="switchTab(&#39;leadership&#39;, this)">Liderança</a>
+                        <a href="blob:https://2odue1me6au4h7ei1aft3u1fz1g7nx2komcrozrscizuzvfzjc-h796855997.scf.usercontent.goog/81b743f3-76bf-48ed-b894-4500e3b7a7a4#study" class="nav-link px-3 py-2 text-sm font-medium text-gray-500" onclick="switchTab(&#39;study&#39;, this)">Módulos de Estudo</a>
+                        <a href="blob:https://2odue1me6au4h7ei1aft3u1fz1g7nx2komcrozrscizuzvfzjc-h796855997.scf.usercontent.goog/81b743f3-76bf-48ed-b894-4500e3b7a7a4#documents" class="nav-link px-3 py-2 text-sm font-medium text-gray-500" onclick="switchTab(&#39;documents&#39;, this)">Documentos e Normas</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <select id="mobile-nav" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                        <option value="dashboard">Painel de Bordo</option>
+                        <option value="regulatory">Guia Regulatório</option>
+                        <option value="quality">Módulo de Qualidade</option>
+                        <option value="leadership">Liderança</option>
+                        <option value="study">Módulos de Estudo</option>
+                        <option value="documents">Documentos e Normas</option>
+                    </select>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+        <!-- Painel de Bordo Section -->
+        <section id="dashboard" class="page-content">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold tracking-tight text-[#3D405B] sm:text-4xl">Guia Interativo para o Responsável Técnico</h2>
+                <p class="mt-4 text-lg leading-8 text-gray-600 max-w-3xl mx-auto">Uma ferramenta para navegar pelas complexidades da gestão laboratorial, qualidade e liderança.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="card p-6 flex flex-col items-center text-center">
+                    <div class="mb-4 text-4xl text-[#81B29A]">⚖️</div>
+                    <h3 class="text-xl font-semibold mb-2">Conformidade Regulatória</h3>
+                    <p class="text-gray-600 mb-4">Navegue pelas mudanças da RDC 302 para a RDC 786/2023 e entenda os pilares da ISO 15189.</p>
+                    <button class="btn btn-primary mt-auto px-4 py-2" onclick="switchTab(&#39;regulatory&#39;)">Explorar Guia</button>
+                </div>
+
+                <div class="card p-6 flex flex-col items-center text-center">
+                    <div class="mb-4 text-4xl text-[#E07A5F]">🔬</div>
+                    <h3 class="text-xl font-semibold mb-2">Gestão da Qualidade</h3>
+                    <p class="text-gray-600 mb-4">Domine as ferramentas essenciais, do CQI com Regras de Westgard ao ciclo de melhoria contínua.</p>
+                    <button class="btn btn-primary mt-auto px-4 py-2" onclick="switchTab(&#39;quality&#39;)">Acessar Módulo</button>
+                </div>
+
+                <div class="card p-6 flex flex-col items-center text-center">
+                    <div class="mb-4 text-4xl text-[#F2CC8F]">👥</div>
+                    <h3 class="text-xl font-semibold mb-2">Liderança e Equipe</h3>
+                    <p class="text-gray-600 mb-4">Desenvolva estratégias para gerenciar, motivar e capacitar sua equipe técnica de alta performance.</p>
+                    <button class="btn btn-primary mt-auto px-4 py-2" onclick="switchTab(&#39;leadership&#39;)">Ver Estratégias</button>
+                </div>
+                
+                <div class="card p-6 flex flex-col items-center text-center">
+                    <div class="mb-4 text-4xl text-[#8E8D8A]">🎓</div>
+                    <h3 class="text-xl font-semibold mb-2">Módulos de Estudo</h3>
+                    <p class="text-gray-600 mb-4">Aprofunde seus conhecimentos com um currículo completo sobre gestão, qualidade e conformidade.</p>
+                    <button class="btn btn-primary mt-auto px-4 py-2" onclick="switchTab(&#39;study&#39;)">Iniciar Estudo</button>
+                </div>
+
+                 <div class="card p-6 flex flex-col items-center text-center md:col-span-2 lg:col-span-1">
+                    <div class="mb-4 text-4xl text-[#B0A8B9]">📄</div>
+                    <h3 class="text-xl font-semibold mb-2">Documentos e Normas</h3>
+                    <p class="text-gray-600 mb-4">Acesse os textos completos das principais RDCs, NRs e manuais técnicos da área.</p>
+                    <button class="btn btn-primary mt-auto px-4 py-2" onclick="switchTab(&#39;documents&#39;)">Acessar Biblioteca</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Guia Regulatório Section -->
+        <section id="regulatory" class="page-content hidden">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold tracking-tight text-[#3D405B]">Guia Regulatório e Normativo</h2>
+                <p class="mt-4 text-lg leading-8 text-gray-600 max-w-3xl mx-auto">Compare as principais mudanças regulatórias e entenda os padrões de excelência.</p>
+            </div>
+            <div class="max-w-4xl mx-auto">
+                <h3 class="text-2xl font-semibold mb-6 text-center">Transição: RDC 302/2005 para RDC 786/2023</h3>
+                <div id="rdc-accordion" class="space-y-3">
+                <div class="border border-gray-200 rounded-lg">
+                    <div class="accordion-header flex justify-between items-center p-4" onclick="toggleAccordion(this)">
+                        <h4 class="font-semibold text-lg">Escopo</h4>
+                        <span class="transform transition-transform duration-300">▼</span>
+                    </div>
+                    <div class="accordion-content bg-white">
+                        <div class="p-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h5 class="font-bold mb-2 text-gray-700">RDC 302/2005</h5>
+                                <p class="text-gray-600">Focada em laboratórios clínicos e postos de coleta.</p>
+                            </div>
+                            <div>
+                                <h5 class="font-bold mb-2 text-[#3D405B]">RDC 786/2023</h5>
+                                <p class="text-gray-800">Abrangência expandida para incluir laboratórios de anatomia patológica, toxicologia, entre outros.</p>
+                            </div>
+                            <div class="md:col-span-2 mt-2">
+                                <h5 class="font-bold mb-2 text-[#E07A5F]">Impacto sobre o RT</h5>
+                                <p class="text-gray-800">Exige conhecimento e supervisão sobre uma gama mais ampla de especialidades e processos técnicos.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="border border-gray-200 rounded-lg">
+                    <div class="accordion-header flex justify-between items-center p-4" onclick="toggleAccordion(this)">
+                        <h4 class="font-semibold text-lg">Classificação de Serviços</h4>
+                        <span class="transform transition-transform duration-300">▼</span>
+                    </div>
+                    <div class="accordion-content bg-white">
+                        <div class="p-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h5 class="font-bold mb-2 text-gray-700">RDC 302/2005</h5>
+                                <p class="text-gray-600">Distinção principal entre laboratório clínico e posto de coleta.</p>
+                            </div>
+                            <div>
+                                <h5 class="font-bold mb-2 text-[#3D405B]">RDC 786/2023</h5>
+                                <p class="text-gray-800">Introdução da classificação em Serviço Tipo I (farmácias, consultórios), Tipo II (postos de coleta) e Tipo III (laboratórios).</p>
+                            </div>
+                            <div class="md:col-span-2 mt-2">
+                                <h5 class="font-bold mb-2 text-[#E07A5F]">Impacto sobre o RT</h5>
+                                <p class="text-gray-800">Requer a gestão da qualidade em uma rede heterogênea, com diferentes níveis de complexidade e risco.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="border border-gray-200 rounded-lg">
+                    <div class="accordion-header flex justify-between items-center p-4" onclick="toggleAccordion(this)">
+                        <h4 class="font-semibold text-lg">Gestão da Qualidade</h4>
+                        <span class="transform transition-transform duration-300">▼</span>
+                    </div>
+                    <div class="accordion-content bg-white">
+                        <div class="p-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h5 class="font-bold mb-2 text-gray-700">RDC 302/2005</h5>
+                                <p class="text-gray-600">Exigência de um Manual da Qualidade e controles (interno e externo).</p>
+                            </div>
+                            <div>
+                                <h5 class="font-bold mb-2 text-[#3D405B]">RDC 786/2023</h5>
+                                <p class="text-gray-800">Obrigatoriedade de um Programa de Garantia da Qualidade (PGQ) abrangente e gerenciamento de processos.</p>
+                            </div>
+                            <div class="md:col-span-2 mt-2">
+                                <h5 class="font-bold mb-2 text-[#E07A5F]">Impacto sobre o RT</h5>
+                                <p class="text-gray-800">Demanda a implementação de um sistema de gestão da qualidade mais robusto, documentado e integrado.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="border border-gray-200 rounded-lg">
+                    <div class="accordion-header flex justify-between items-center p-4" onclick="toggleAccordion(this)">
+                        <h4 class="font-semibold text-lg">Controle de Qualidade Interno (CQI)</h4>
+                        <span class="transform transition-transform duration-300">▼</span>
+                    </div>
+                    <div class="accordion-content bg-white">
+                        <div class="p-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h5 class="font-bold mb-2 text-gray-700">RDC 302/2005</h5>
+                                <p class="text-gray-600">Requisitos gerais para o monitoramento da fase analítica.</p>
+                            </div>
+                            <div>
+                                <h5 class="font-bold mb-2 text-[#3D405B]">RDC 786/2023</h5>
+                                <p class="text-gray-800">Nível mais rigoroso, com recomendação de análise de controles a cada corrida de pacientes e análise crítica dos resultados.</p>
+                            </div>
+                            <div class="md:col-span-2 mt-2">
+                                <h5 class="font-bold mb-2 text-[#E07A5F]">Impacto sobre o RT</h5>
+                                <p class="text-gray-800">Exige uma rotina de CQI mais intensa, com maior volume de dados para análise e ações corretivas mais ágeis.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="border border-gray-200 rounded-lg">
+                    <div class="accordion-header flex justify-between items-center p-4" onclick="toggleAccordion(this)">
+                        <h4 class="font-semibold text-lg">Testes Remotos (Point-of-Care)</h4>
+                        <span class="transform transition-transform duration-300">▼</span>
+                    </div>
+                    <div class="accordion-content bg-white">
+                        <div class="p-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h5 class="font-bold mb-2 text-gray-700">RDC 302/2005</h5>
+                                <p class="text-gray-600">Não regulamentado de forma clara; práticas limitadas.</p>
+                            </div>
+                            <div>
+                                <h5 class="font-bold mb-2 text-[#3D405B]">RDC 786/2023</h5>
+                                <p class="text-gray-800">Regulamentação clara para a realização de EAC em farmácias (Tipo I) em caráter de triagem.</p>
+                            </div>
+                            <div class="md:col-span-2 mt-2">
+                                <h5 class="font-bold mb-2 text-[#E07A5F]">Impacto sobre o RT</h5>
+                                <p class="text-gray-800">Aumenta a responsabilidade do RT do laboratório central sobre a integridade dos dados de triagem.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </section>
+
+        <!-- Módulo de Qualidade Section -->
+        <section id="quality" class="page-content hidden">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold tracking-tight text-[#3D405B]">Módulo Interativo da Qualidade</h2>
+                <p class="mt-4 text-lg leading-8 text-gray-600 max-w-3xl mx-auto">Simule cenários de controle de qualidade e explore o ciclo de melhoria contínua.</p>
+            </div>
+            
+            <div class="card p-6 md:p-8 mb-12">
+                <h3 class="text-2xl font-semibold mb-2 text-center">Simulador de CQI: Regras de Westgard</h3>
+                <p class="text-center text-gray-600 mb-6">Clique nos botões para visualizar diferentes violações em um gráfico de Levey-Jennings.</p>
+                <div class="chart-container mb-6">
+                    <canvas id="westgardChart" style="box-sizing: border-box; display: block; height: 0px; width: 0px;" width="0" height="0"></canvas>
+                </div>
+                <div class="flex flex-wrap justify-center gap-2 mb-6">
+                    <button class="btn btn-primary px-3 py-1.5 text-sm" onclick="updateChart(&#39;normal&#39;)">Normal</button>
+                    <button class="btn btn-secondary px-3 py-1.5 text-sm" onclick="updateChart(&#39;1_3s&#39;)">Regra 1₃ₛ</button>
+                    <button class="btn btn-secondary px-3 py-1.5 text-sm" onclick="updateChart(&#39;2_2s&#39;)">Regra 2₂ₛ</button>
+                    <button class="btn btn-secondary px-3 py-1.5 text-sm" onclick="updateChart(&#39;R_4s&#39;)">Regra R₄ₛ</button>
+                    <button class="btn btn-secondary px-3 py-1.5 text-sm" onclick="updateChart(&#39;4_1s&#39;)">Regra 4₁ₛ</button>
+                    <button class="btn btn-secondary px-3 py-1.5 text-sm" onclick="updateChart(&#39;10_x&#39;)">Regra 10ₓ</button>
+                </div>
+                <div id="rule-explanation" class="p-4 bg-[#F4F1EA] rounded-lg text-center min-h-[80px] flex items-center justify-center">
+                    <p class="text-gray-700">Selecione uma regra para ver a descrição e o tipo de erro indicado.</p>
+                </div>
+            </div>
+
+            <div class="card p-6 md:p-8">
+                <h3 class="text-2xl font-semibold mb-6 text-center">O Ciclo de Melhoria Contínua</h3>
+                <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4 text-center">
+                    <div class="p-4 rounded-lg bg-gray-100 w-full md:w-auto">
+                        <h4 class="font-bold">1. Detecção</h4>
+                        <p class="text-sm">(CQI / CQE)</p>
+                    </div>
+                    <div class="text-2xl text-[#81B29A]">→</div>
+                    <div class="p-4 rounded-lg bg-gray-100 w-full md:w-auto">
+                        <h4 class="font-bold">2. Investigação</h4>
+                        <p class="text-sm">(Causa Raiz)</p>
+                    </div>
+                    <div class="text-2xl text-[#E07A5F]">→</div>
+                    <div class="p-4 rounded-lg bg-gray-100 w-full md:w-auto">
+                        <h4 class="font-bold">3. Ação</h4>
+                        <p class="text-sm">(CAPA)</p>
+                    </div>
+                    <div class="text-2xl text-[#F2CC8F]">→</div>
+                    <div class="p-4 rounded-lg bg-gray-100 w-full md:w-auto">
+                        <h4 class="font-bold">4. Verificação</h4>
+                        <p class="text-sm">(CQI / CQE)</p>
+                    </div>
+                </div>
+                 <p class="text-center text-gray-600 mt-6">Este fluxo transforma a gestão da qualidade de uma atividade reativa em um motor proativo de melhoria, onde falhas detectadas levam a investigações sistemáticas, ações corretivas eficazes e uma verificação final para garantir a resolução permanente do problema.</p>
+            </div>
+        </section>
+
+        <!-- Liderança & Desenvolvimento Section -->
+        <section id="leadership" class="page-content hidden">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold tracking-tight text-[#3D405B]">Liderança &amp; Desenvolvimento de Equipes</h2>
+                <p class="mt-4 text-lg leading-8 text-gray-600 max-w-3xl mx-auto">Estratégias e um plano de ação para cultivar uma equipe técnica de excelência.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-3 text-[#3D405B]">Estratégias de Liderança</h3>
+                    <ul class="space-y-3 text-gray-600">
+                        <li class="flex items-start">
+                            <span class="text-[#81B29A] mr-3 mt-1">✓</span>
+                            <span><strong class="font-semibold">Comunicação Clara:</strong> Estabeleça canais abertos e garanta que todos entendam os objetivos e prioridades.</span>
+                        </li>
+                        <li class="flex items-start">
+                             <span class="text-[#81B29A] mr-3 mt-1">✓</span>
+                            <span><strong class="font-semibold">Feedback Construtivo:</strong> Realize avaliações de desempenho que reconheçam pontos fortes e guiem melhorias.</span>
+                        </li>
+                        <li class="flex items-start">
+                             <span class="text-[#81B29A] mr-3 mt-1">✓</span>
+                            <span><strong class="font-semibold">Reconhecimento:</strong> Celebre as conquistas da equipe para reforçar o moral e o engajamento.</span>
+                        </li>
+                         <li class="flex items-start">
+                             <span class="text-[#81B29A] mr-3 mt-1">✓</span>
+                            <span><strong class="font-semibold">Propósito Compartilhado:</strong> Conecte as tarefas diárias ao impacto final na saúde do paciente.</span>
+                        </li>
+                    </ul>
+                </div>
+                 <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-3 text-[#3D405B]">Prioridades de Treinamento</h3>
+                     <ul class="space-y-3 text-gray-600">
+                        <li class="flex items-start">
+                            <span class="text-[#E07A5F] mr-3 mt-1">🎯</span>
+                            <span><strong class="font-semibold">Competências Técnicas:</strong> Novos equipamentos, metodologias e procedimentos.</span>
+                        </li>
+                        <li class="flex items-start">
+                             <span class="text-[#E07A5F] mr-3 mt-1">🎯</span>
+                            <span><strong class="font-semibold">Sistema da Qualidade:</strong> ISO 15189, CAPA, análise de causa raiz e regras de Westgard.</span>
+                        </li>
+                        <li class="flex items-start">
+                             <span class="text-[#E07A5F] mr-3 mt-1">🎯</span>
+                            <span><strong class="font-semibold">Biossegurança:</strong> Manuseio seguro de materiais, uso de EPIs e procedimentos de emergência.</span>
+                        </li>
+                         <li class="flex items-start">
+                             <span class="text-[#E07A5F] mr-3 mt-1">🎯</span>
+                            <span><strong class="font-semibold">Habilidades Comportamentais:</strong> Comunicação, trabalho em equipe e atendimento ao paciente.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card p-6 md:p-8">
+                <h3 class="text-2xl font-semibold mb-6 text-center">Plano de Ação para o RT</h3>
+                <div id="action-plan" class="space-y-4">
+                <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <h4 class="font-semibold text-lg text-[#3D405B]">Passo 1: Domínio da Base Regulatória e Normativa</h4>
+                    <p class="mt-2 text-gray-600">Realizar um estudo aprofundado e comparativo da RDC 786/2023 e da norma ABNT NBR ISO 15189. Criar um checklist pessoal com os principais requisitos de cada uma.</p>
+                </div>
+            
+                <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <h4 class="font-semibold text-lg text-[#3D405B]">Passo 2: Diagnóstico e Análise de Gaps</h4>
+                    <p class="mt-2 text-gray-600">Conduzir uma auditoria interna ou uma autoavaliação completa dos processos atuais do laboratório em relação aos requisitos identificados no Passo 1. Identificar as lacunas (gaps) entre a prática atual e o padrão exigido.</p>
+                </div>
+            
+                <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <h4 class="font-semibold text-lg text-[#3D405B]">Passo 3: Fortalecimento das Ferramentas da Qualidade</h4>
+                    <p class="mt-2 text-gray-600">Revisar e, se necessário, redesenhar os sistemas de CQI (garantindo a aplicação correta das regras de Westgard), CQE, Análise de Causa Raiz e CAPA. Promover treinamentos práticos para toda a equipe.</p>
+                </div>
+            
+                <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <h4 class="font-semibold text-lg text-[#3D405B]">Passo 4: Desenvolvimento da Liderança e da Equipe</h4>
+                    <p class="mt-2 text-gray-600">Avaliar as próprias competências de liderança. Implementar um calendário de reuniões produtivas, um sistema de feedback e um plano anual de treinamento.</p>
+                </div>
+            
+                <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <h4 class="font-semibold text-lg text-[#3D405B]">Passo 5: Engajamento com a Comunidade Profissional</h4>
+                    <p class="mt-2 text-gray-600">Tornar-se membro ativo da SBPC/ML e/ou da SBAC. Participar de congressos e utilizar as diretrizes publicadas como referência para os POPs do laboratório.</p>
+                </div>
+            </div>
+            </div>
+        </section>
+        
+        <!-- Módulos de Estudo Hub Section -->
+        <section id="study" class="page-content hidden">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold tracking-tight text-[#3D405B]">Módulos de Estudo para Capacitação</h2>
+                <p class="mt-4 text-lg leading-8 text-gray-600 max-w-3xl mx-auto">Um currículo completo para o desenvolvimento contínuo do Responsável Técnico. Selecione um módulo para começar.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div class="card p-6 text-center cursor-pointer" onclick="showStudyModule(1)">
+                    <h3 class="text-xl font-semibold mb-2 text-[#3D405B]">Módulo 1: Gestão Operacional e Biossegurança</h3>
+                    <p class="text-gray-600">Organize a rotina de triagem, coleta e serviços técnicos, com foco em segurança e conformidade.</p>
+                </div>
+                <div class="card p-6 text-center cursor-pointer" onclick="showStudyModule(2)">
+                    <h3 class="text-xl font-semibold mb-2 text-[#3D405B]">Módulo 2: Sistema de Gestão da Qualidade (ISO 15189)</h3>
+                    <p class="text-gray-600">Implante e mantenha o SGQ, garantindo a conformidade com as normas e a melhoria contínua.</p>
+                </div>
+                <div class="card p-6 text-center cursor-pointer" onclick="showStudyModule(3)">
+                    <h3 class="text-xl font-semibold mb-2 text-[#3D405B]">Módulo 3: Controle da Qualidade (CQI e CQE)</h3>
+                    <p class="text-gray-600">Aplique ferramentas de controle interno e externo para assegurar resultados confiáveis.</p>
+                </div>
+                <div class="card p-6 text-center cursor-pointer" onclick="showStudyModule(4)">
+                    <h3 class="text-xl font-semibold mb-2 text-[#3D405B]">Módulo 4: Gestão de Não Conformidades</h3>
+                    <p class="text-gray-600">Investigue falhas, implemente ações corretivas e represente o laboratório perante a vigilância sanitária.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Study Module 1 Detail Page -->
+        <section id="study-module-1" class="page-content hidden">
+            <button class="btn btn-primary mb-8" onclick="showStudyHub()">← Voltar aos Módulos</button>
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold mb-2 text-[#3D405B]">Módulo 1 – Gestão Operacional e Biossegurança (10h)</h2>
+                <p class="text-lg text-gray-700 mb-8"><strong>Objetivo:</strong> Capacitar o profissional para organizar a rotina de triagem, coleta e serviços técnicos, com foco em segurança e conformidade.</p>
+                
+                <div class="card p-6 mb-6">
+                    <h3 class="text-2xl font-semibold mb-4">Conteúdo Programático</h3>
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="text-xl font-bold">1. NR-32: Biossegurança Aplicada a Laboratórios (2h)</h4>
+                            <p class="mt-2"><strong>Objetivo da NR-32:</strong> Regular a segurança e saúde dos trabalhadores da área da saúde, minimizando a exposição a riscos biológicos, químicos, físicos e ergonômicos.</p>
+                            <p class="mt-2"><strong>Principais aspectos abordados:</strong> Equipamentos de Proteção Individual (EPIs), Imunização, Ventilação e Higiene, Sinalização de Riscos.</p>
+                            <p class="mt-2"><strong>Estudo de caso:</strong> Análise de um acidente com risco biológico e como a NR-32 poderia tê-lo prevenido.</p>
+                            <p class="mt-2"><strong>Material complementar:</strong> Manual de Biossegurança (Anvisa), Texto da NR-32 (MTE).</p>
+                        </div>
+                        <hr>
+                        <div>
+                            <h4 class="text-xl font-bold">2. RDC 504/2021: Transporte de Amostras Biológicas (2h)</h4>
+                            <p class="mt-2"><strong>Objetivo da RDC 504/2021:</strong> Estabelecer diretrizes para o transporte seguro de amostras biológicas.</p>
+                            <p class="mt-2"><strong>Conteúdo principal:</strong> Classificação de Amostras, Embalagem, Transporte, Rastreabilidade.</p>
+                            <p class="mt-2"><strong>Atividade de discussão:</strong> Debate sobre o impacto de falhas no transporte.</p>
+                            <p class="mt-2"><strong>Material complementar:</strong> RDC 504/2021 (Anvisa), Manual de Transporte de Amostras (Anvisa).</p>
+                        </div>
+                        <hr>
+                        <div>
+                            <h4 class="text-xl font-bold">3. POPs de Triagem, Coleta e Descarte de Materiais (2h)</h4>
+                            <p class="mt-2"><strong>Objetivo dos POPs:</strong> Padronizar procedimentos para garantir consistência, qualidade e segurança.</p>
+                            <p class="mt-2"><strong>Principais tópicos:</strong> Critérios de aceitação/rejeição de amostras, técnicas de coleta, métodos de descarte seguro.</p>
+                            <p class="mt-2"><strong>Exemplo prático:</strong> Demonstração de coleta e descarte com checklist.</p>
+                            <p class="mt-2"><strong>Material complementar:</strong> Guia de Boas Práticas (SBPC/ML), Manual de Coleta (Anvisa).</p>
+                        </div>
+                        <hr>
+                        <div>
+                            <h4 class="text-xl font-bold">4. Gestão de Equipe: Comunicação e Fluxo Operacional (2h)</h4>
+                            <p class="mt-2"><strong>Objetivo:</strong> Garantir que a equipe opere de maneira coordenada e eficaz.</p>
+                            <p class="mt-2"><strong>Principais tópicos:</strong> Comunicação Eficiente, Divisão de Tarefas, Gestão de Conflitos, Treinamento Contínuo.</p>
+                            <p class="mt-2"><strong>Estudo de caso:</strong> Análise de erro técnico causado por falha de comunicação.</p>
+                            <p class="mt-2"><strong>Material complementar:</strong> Manual de Gestão de Equipe (Ministério da Saúde).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card p-6 mb-6">
+                    <h3 class="text-2xl font-semibold mb-4">Atividade Prática (2h)</h3>
+                    <p><strong>Simulação de Coleta e Checklist de Biossegurança:</strong> Os alunos simularão uma coleta de amostra e o descarte correto, aplicando as diretrizes da NR-32 e RDC 504/2021, preenchendo checklists para garantir a conformidade.</p>
+                </div>
+
+                <div class="card p-6">
+                    <h3 class="text-2xl font-semibold mb-4">Metodologia e Avaliação</h3>
+                    <p><strong>Metodologia:</strong> Aulas expositivas, estudos de caso e atividade prática de simulação.</p>
+                    <p class="mt-2"><strong>Avaliação:</strong> Participação nas discussões, correto preenchimento do checklist de biossegurança e prova teórica ao final do módulo.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Study Module 2 Detail Page (Placeholder) -->
+        <section id="study-module-2" class="page-content hidden">
+            <button class="btn btn-primary mb-8" onclick="showStudyHub()">← Voltar aos Módulos</button>
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold mb-2 text-[#3D405B]">Módulo 2 – Sistema de Gestão da Qualidade (ISO 15189) (10h)</h2>
+                <p class="text-lg text-gray-700 mb-8"><strong>Objetivo:</strong> Implantar e manter o Sistema de Gestão da Qualidade no laboratório, garantindo a conformidade com as normas e assegurando a melhoria contínua.</p>
+                <div class="card p-6"><p>Conteúdo detalhado para este módulo estará disponível em breve.</p></div>
+            </div>
+        </section>
+
+        <!-- Study Module 3 Detail Page (Placeholder) -->
+        <section id="study-module-3" class="page-content hidden">
+            <button class="btn btn-primary mb-8" onclick="showStudyHub()">← Voltar aos Módulos</button>
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold mb-2 text-[#3D405B]">Módulo 3 – Controle da Qualidade (CQI e CQE) (10h)</h2>
+                <p class="text-lg text-gray-700 mb-8"><strong>Objetivo:</strong> Aplicar ferramentas de controle interno e externo, assegurando resultados confiáveis e a melhoria contínua dos processos laboratoriais.</p>
+                <div class="card p-6"><p>Conteúdo detalhado para este módulo estará disponível em breve.</p></div>
+            </div>
+        </section>
+
+        <!-- Study Module 4 Detail Page (Placeholder) -->
+        <section id="study-module-4" class="page-content hidden">
+            <button class="btn btn-primary mb-8" onclick="showStudyHub()">← Voltar aos Módulos</button>
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold mb-2 text-[#3D405B]">Módulo 4 – Gestão de Não Conformidades e Responsabilidade Técnica (10h)</h2>
+                <p class="text-lg text-gray-700 mb-8"><strong>Objetivo:</strong> Treinar a equipe em investigação de falhas, ações corretivas e representação perante a vigilância sanitária, garantindo a conformidade com as normas regulatórias e a qualidade dos processos laboratoriais.</p>
+                <div class="card p-6"><p>Conteúdo detalhado para este módulo estará disponível em breve.</p></div>
+            </div>
+        </section>
+        
+        <!-- Document Hub Section -->
+        <section id="documents" class="page-content hidden">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold tracking-tight text-[#3D405B]">Biblioteca de Documentos e Normas</h2>
+                <p class="mt-4 text-lg leading-8 text-gray-600 max-w-3xl mx-auto">Acesse os textos completos das principais resoluções, normas e manuais que regem a prática laboratorial no Brasil.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                <div class="card p-6 flex flex-col">
+                    <h3 class="text-xl font-semibold mb-2 text-[#3D405B]">RDC Nº 786/2023</h3>
+                    <p class="text-gray-600 mb-4 flex-grow">Requisitos técnico-sanitários para o funcionamento de Laboratórios Clínicos, Laboratórios de Anatomia Patológica e outros Serviços que executam EAC.</p>
+                    <a href="https://www.in.gov.br/en/web/dou/-/resolucao-rdc-n-786-de-5-de-maio-de-2023-482394228" target="_blank" rel="noopener noreferrer" class="btn btn-primary mt-auto text-center">Acessar Documento</a>
+                </div>
+                <div class="card p-6 flex flex-col">
+                    <h3 class="text-xl font-semibold mb-2 text-[#3D405B]">RDC Nº 504/2021</h3>
+                    <p class="text-gray-600 mb-4 flex-grow">Dispõe sobre as boas práticas para o transporte de material biológico humano para fins de diagnóstico clínico.</p>
+                    <a href="https://pncq.org.br/wp-content/uploads/2021/06/RDC-504_27-mai-2021.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary mt-auto text-center">Acessar PDF</a>
+                </div>
+                <div class="card p-6 flex flex-col">
+                    <h3 class="text-xl font-semibold mb-2 text-[#3D405B]">Norma Regulamentadora 32</h3>
+                    <p class="text-gray-600 mb-4 flex-grow">Diretrizes para a implementação de medidas de proteção à segurança e à saúde dos trabalhadores dos serviços de saúde.</p>
+                    <a href="https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/arquivos/normas-regulamentadoras/nr-32-atualizada-2022-2.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary mt-auto text-center">Acessar PDF</a>
+                </div>
+                 <div class="card p-6 flex flex-col">
+                    <h3 class="text-xl font-semibold mb-2 text-[#3D405B]">Manual de Biossegurança</h3>
+                    <p class="text-gray-600 mb-4 flex-grow">Manual da Anvisa com diretrizes de contenção e boas práticas para laboratórios de saúde.</p>
+                    <a href="https://www.gov.br/ebserh-intensifica-assistencia-a-distancia-como-estrategia-de-combate-a-covid-19/pt-br/hospitais-universitarios/regiao-nordeste/hu-ufpi/governanca/documentos-institucionais/manuais/ma-uacap-001_manual_de_biosseguranca_uacap_v3.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary mt-auto text-center">Acessar PDF</a>
+                </div>
+                <div class="card p-6 flex flex-col">
+                    <h3 class="text-xl font-semibold mb-2 text-[#3D405B]">RDC Nº 302/2005 (Revogada)</h3>
+                    <p class="text-gray-600 mb-4 flex-grow">Regulamento técnico para funcionamento de laboratórios clínicos, revogado pela RDC 786/2023. Útil para consulta histórica.</p>
+                    <a href="https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2005/res0302_13_10_2005.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary mt-auto text-center">Acessar Documento</a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const pages = document.querySelectorAll('.page-content');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const mobileNav = document.getElementById('mobile-nav');
+
+        function switchTab(pageId, element) {
+            pages.forEach(page => {
+                if (page.id === pageId) {
+                    page.classList.remove('hidden');
+                } else {
+                    page.classList.add('hidden');
+                }
+            });
+
+            const targetLink = element || document.querySelector(`.nav-link[href="#${pageId}"]`);
+            
+            if (targetLink) {
+                navLinks.forEach(link => link.classList.remove('active'));
+                targetLink.classList.add('active');
+            }
+            
+            mobileNav.value = pageId;
+            if(window.location.hash !== `#${pageId}`) {
+                window.location.hash = pageId;
+            }
+        }
+        
+        mobileNav.addEventListener('change', (e) => {
+            switchTab(e.target.value);
+        });
+        
+        window.addEventListener('DOMContentLoaded', () => {
+            const hash = window.location.hash.substring(1);
+            if (hash && document.getElementById(hash)) {
+                if (hash.startsWith('study-module-')) {
+                    const moduleNum = hash.split('-')[2];
+                    showStudyModule(moduleNum);
+                } else {
+                    switchTab(hash);
+                }
+            } else {
+                switchTab('dashboard');
+            }
+            
+            renderRdcAccordion();
+            renderActionPlan();
+            renderWestgardChart();
+        });
+
+        function showStudyModule(moduleNumber) {
+            pages.forEach(page => page.classList.add('hidden'));
+            const modulePage = document.getElementById(`study-module-${moduleNumber}`);
+            if (modulePage) {
+                modulePage.classList.remove('hidden');
+                window.location.hash = `study-module-${moduleNumber}`;
+                // Ensure correct nav link is active
+                navLinks.forEach(link => link.classList.remove('active'));
+                document.querySelector('a[href="#study"]').classList.add('active');
+            }
+        }
+
+        function showStudyHub() {
+            switchTab('study');
+        }
+
+        const rdcData = [
+            {
+                title: "Escopo",
+                rdc302: "Focada em laboratórios clínicos e postos de coleta.",
+                rdc786: "Abrangência expandida para incluir laboratórios de anatomia patológica, toxicologia, entre outros.",
+                impact: "Exige conhecimento e supervisão sobre uma gama mais ampla de especialidades e processos técnicos."
+            },
+            {
+                title: "Classificação de Serviços",
+                rdc302: "Distinção principal entre laboratório clínico e posto de coleta.",
+                rdc786: "Introdução da classificação em Serviço Tipo I (farmácias, consultórios), Tipo II (postos de coleta) e Tipo III (laboratórios).",
+                impact: "Requer a gestão da qualidade em uma rede heterogênea, com diferentes níveis de complexidade e risco."
+            },
+            {
+                title: "Gestão da Qualidade",
+                rdc302: "Exigência de um Manual da Qualidade e controles (interno e externo).",
+                rdc786: "Obrigatoriedade de um Programa de Garantia da Qualidade (PGQ) abrangente e gerenciamento de processos.",
+                impact: "Demanda a implementação de um sistema de gestão da qualidade mais robusto, documentado e integrado."
+            },
+            {
+                title: "Controle de Qualidade Interno (CQI)",
+                rdc302: "Requisitos gerais para o monitoramento da fase analítica.",
+                rdc786: "Nível mais rigoroso, com recomendação de análise de controles a cada corrida de pacientes e análise crítica dos resultados.",
+                impact: "Exige uma rotina de CQI mais intensa, com maior volume de dados para análise e ações corretivas mais ágeis."
+            },
+            {
+                title: "Testes Remotos (Point-of-Care)",
+                rdc302: "Não regulamentado de forma clara; práticas limitadas.",
+                rdc786: "Regulamentação clara para a realização de EAC em farmácias (Tipo I) em caráter de triagem.",
+                impact: "Aumenta a responsabilidade do RT do laboratório central sobre a integridade dos dados de triagem."
+            }
+        ];
+
+        function renderRdcAccordion() {
+            const container = document.getElementById('rdc-accordion');
+            if(!container) return;
+            container.innerHTML = rdcData.map((item, index) => `
+                <div class="border border-gray-200 rounded-lg">
+                    <div class="accordion-header flex justify-between items-center p-4" onclick="toggleAccordion(this)">
+                        <h4 class="font-semibold text-lg">${item.title}</h4>
+                        <span class="transform transition-transform duration-300">▼</span>
+                    </div>
+                    <div class="accordion-content bg-white">
+                        <div class="p-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h5 class="font-bold mb-2 text-gray-700">RDC 302/2005</h5>
+                                <p class="text-gray-600">${item.rdc302}</p>
+                            </div>
+                            <div>
+                                <h5 class="font-bold mb-2 text-[#3D405B]">RDC 786/2023</h5>
+                                <p class="text-gray-800">${item.rdc786}</p>
+                            </div>
+                            <div class="md:col-span-2 mt-2">
+                                <h5 class="font-bold mb-2 text-[#E07A5F]">Impacto sobre o RT</h5>
+                                <p class="text-gray-800">${item.impact}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleAccordion(element) {
+            const content = element.nextElementSibling;
+            const icon = element.querySelector('span');
+            const isExpanded = content.style.maxHeight;
+
+            document.querySelectorAll('#rdc-accordion .accordion-content').forEach(c => c.style.maxHeight = null);
+            document.querySelectorAll('#rdc-accordion .accordion-header span').forEach(i => i.style.transform = 'rotate(0deg)');
+            
+            if (!isExpanded) {
+                content.style.maxHeight = content.scrollHeight + "px";
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+        
+        const actionPlanData = [
+            {
+                step: "Passo 1: Domínio da Base Regulatória e Normativa",
+                action: "Realizar um estudo aprofundado e comparativo da RDC 786/2023 e da norma ABNT NBR ISO 15189. Criar um checklist pessoal com os principais requisitos de cada uma."
+            },
+            {
+                step: "Passo 2: Diagnóstico e Análise de Gaps",
+                action: "Conduzir uma auditoria interna ou uma autoavaliação completa dos processos atuais do laboratório em relação aos requisitos identificados no Passo 1. Identificar as lacunas (gaps) entre a prática atual e o padrão exigido."
+            },
+            {
+                step: "Passo 3: Fortalecimento das Ferramentas da Qualidade",
+                action: "Revisar e, se necessário, redesenhar os sistemas de CQI (garantindo a aplicação correta das regras de Westgard), CQE, Análise de Causa Raiz e CAPA. Promover treinamentos práticos para toda a equipe."
+            },
+            {
+                step: "Passo 4: Desenvolvimento da Liderança e da Equipe",
+                action: "Avaliar as próprias competências de liderança. Implementar um calendário de reuniões produtivas, um sistema de feedback e um plano anual de treinamento."
+            },
+            {
+                step: "Passo 5: Engajamento com a Comunidade Profissional",
+                action: "Tornar-se membro ativo da SBPC/ML e/ou da SBAC. Participar de congressos e utilizar as diretrizes publicadas como referência para os POPs do laboratório."
+            }
+        ];
+
+        function renderActionPlan() {
+            const container = document.getElementById('action-plan');
+             if(!container) return;
+            container.innerHTML = actionPlanData.map((item) => `
+                <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <h4 class="font-semibold text-lg text-[#3D405B]">${item.step}</h4>
+                    <p class="mt-2 text-gray-600">${item.action}</p>
+                </div>
+            `).join('');
+        }
+        
+        let westgardChartInstance;
+        const chartMean = 100;
+        const chartSD = 5;
+
+        const chartDataSets = {
+            normal: [102, 98, 100, 104, 97, 101, 99, 103, 96, 102, 98, 100, 101, 97, 103, 99, 104, 95, 101, 98],
+            '1_3s': [102, 98, 100, 104, 97, 101, 99, 103, 96, 116, 98, 100, 101, 97, 103, 99, 104, 95, 101, 98],
+            '2_2s': [102, 98, 100, 104, 97, 101, 99, 103, 96, 102, 98, 100, 101, 97, 111, 112, 104, 95, 101, 98],
+            'R_4s': [102, 98, 100, 104, 97, 101, 99, 103, 96, 102, 111, 89, 101, 97, 103, 99, 104, 95, 101, 98],
+            '4_1s': [102, 98, 100, 104, 97, 101, 99, 103, 96, 102, 98, 106, 107, 108, 106.5, 99, 104, 95, 101, 98],
+            '10_x': [97, 98, 96, 97.5, 98, 96.5, 97, 98.2, 97.8, 96, 97.1, 98, 96, 97, 98, 96.5, 97, 98, 97, 96]
+        };
+
+        const ruleExplanations = {
+            normal: "<strong>Operação Normal:</strong> Os pontos de controle estão distribuídos aleatoriamente em torno da média, dentro dos limites de ±2 DP. Nenhuma ação é necessária.",
+            '1_3s': "<strong>Regra 1₃ₛ:</strong> Um ponto excede ±3 DP. Indica <strong>Erro Aleatório</strong>. A corrida deve ser rejeitada.",
+            '2_2s': "<strong>Regra 2₂ₛ:</strong> Dois pontos consecutivos excedem ±2 DP no mesmo lado da média. Indica <strong>Erro Sistemático</strong>. A corrida deve ser rejeitada.",
+            'R_4s': "<strong>Regra R₄ₛ:</strong> A diferença entre dois pontos consecutivos é maior que 4 DP. Indica <strong>Erro Aleatório</strong> (grande imprecisão). A corrida deve ser rejeitada.",
+            '4_1s': "<strong>Regra 4₁ₛ:</strong> Quatro pontos consecutivos excedem ±1 DP no mesmo lado. Indica um pequeno <strong>Erro Sistemático</strong>. A corrida deve ser rejeitada.",
+            '10_x': "<strong>Regra 10ₓ:</strong> Dez pontos consecutivos estão do mesmo lado da média. Indica <strong>Erro Sistemático</strong>. A corrida deve ser rejeitada."
+        };
+
+        function renderWestgardChart(dataSetKey = 'normal') {
+            const ctx = document.getElementById('westgardChart');
+            if (!ctx) return;
+            const context = ctx.getContext('2d');
+            const data = chartDataSets[dataSetKey];
+            
+            const datasets = [{
+                label: 'Controle Nível 1',
+                data: data,
+                borderColor: '#3D405B',
+                backgroundColor: '#3D405B',
+                pointRadius: 5,
+                pointHoverRadius: 8,
+                fill: false,
+                tension: 0.1
+            }];
+
+            const annotations = [
+                { type: 'line', yMin: chartMean, yMax: chartMean, borderColor: '#81B29A', borderWidth: 2, label: { content: 'Média', enabled: true, position: 'start' } },
+                { type: 'line', yMin: chartMean + chartSD, yMax: chartMean + chartSD, borderColor: '#F2CC8F', borderWidth: 1, borderDash: [5, 5], label: { content: '+1 DP', enabled: true, position: 'start' } },
+                { type: 'line', yMin: chartMean - chartSD, yMax: chartMean - chartSD, borderColor: '#F2CC8F', borderWidth: 1, borderDash: [5, 5], label: { content: '-1 DP', enabled: true, position: 'start' } },
+                { type: 'line', yMin: chartMean + 2 * chartSD, yMax: chartMean + 2 * chartSD, borderColor: '#E07A5F', borderWidth: 1, borderDash: [5, 5], label: { content: '+2 DP', enabled: true, position: 'start' } },
+                { type: 'line', yMin: chartMean - 2 * chartSD, yMax: chartMean - 2 * chartSD, borderColor: '#E07A5F', borderWidth: 1, borderDash: [5, 5], label: { content: '-2 DP', enabled: true, position: 'start' } },
+                { type: 'line', yMin: chartMean + 3 * chartSD, yMax: chartMean + 3 * chartSD, borderColor: 'red', borderWidth: 2, label: { content: '+3 DP', enabled: true, position: 'start' } },
+                { type: 'line', yMin: chartMean - 3 * chartSD, yMax: chartMean - 3 * chartSD, borderColor: 'red', borderWidth: 2, label: { content: '-3 DP', enabled: true, position: 'start' } },
+            ];
+
+            if (westgardChartInstance) {
+                westgardChartInstance.destroy();
+            }
+
+            westgardChartInstance = new Chart(context, {
+                type: 'line',
+                data: {
+                    labels: Array.from({ length: data.length }, (_, i) => `Dia ${i + 1}`),
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: chartMean - 4 * chartSD,
+                            max: chartMean + 4 * chartSD,
+                            title: { display: true, text: 'Valor do Controle' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Valor: ${context.parsed.y}`;
+                                }
+                            }
+                        },
+                        annotation: {
+                            annotations: annotations
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateChart(ruleKey) {
+            renderWestgardChart(ruleKey);
+            const explanationEl = document.getElementById('rule-explanation');
+            if (explanationEl) {
+                explanationEl.innerHTML = `<p class="text-gray-700">${ruleExplanations[ruleKey]}</p>`;
+            }
+        }
+        
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@1.4.0/dist/chartjs-plugin-annotation.min.js';
+        script.onload = () => {
+            renderWestgardChart();
+        };
+        document.head.appendChild(script);
+
+    </script>
+
+
+</body></html>
